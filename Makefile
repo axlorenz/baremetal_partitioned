@@ -1,21 +1,30 @@
-# --- Minimal STM32 Makefile Test ---
-PROJECT = test_baremetal
+# Compiler and Flags
 CC = arm-none-eabi-gcc
 CFLAGS = -Wall -O2
-SRC = src/main.c
-OBJ = $(SRC:src/%.c=build/%.o)
-OUT = build/$(PROJECT).elf
+LDFLAGS = 
 
-all: $(OUT)
+# Folders
+SRC_DIR = src
+BUILD_DIR = build
+SRC = $(wildcard $(SRC_DIR)/*.c)
+OBJ = $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
+TARGET = $(BUILD_DIR)/test_baremetal.elf
 
-build/%.o: src/%.c
-	@mkdir -p build
-	$(CC) $(CFLAGS) -c $< -o $@
+# Default-Target
+all: $(TARGET)
 
-$(OUT): $(OBJ)
-	$(CC) $(CFLAGS) -o $@ $^
+# Linking
+$(TARGET): $(OBJ)
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(LDFLAGS) -o $@ $^
 
+# Compile
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@ 
+
+# Clean
 clean:
-	-del /Q build\\*.o build\\*.elf 2>nul || true
+	rm -f $(BUILD_DIR)/*.o $(BUILD_DIR)/*.elf
 
 .PHONY: all clean
